@@ -3,19 +3,49 @@
 import Link from "next/link";
 import { Bookmark, Scale } from "lucide-react";
 import type { Offer } from "@/lib/types";
-import { getHotel, getDestination } from "@/lib/data";
 import { cn, daysUntil, formatDate } from "@/lib/utils";
 import { PlaceholderArt } from "./PlaceholderArt";
 import { BankBadge, OfferBadge } from "./ui";
 import { useStore } from "@/lib/store";
 
-export function OfferCard({ offer, className }: { offer: Offer; className?: string }) {
-  const hotel = getHotel(offer.hotelId);
-  const destination = getDestination(hotel.destinationId);
+type HotelProps = {
+  id: string;
+  name: string;
+  slug: string;
+  imageTag: string;
+  category: string;
+  destinationId: string;
+  rating?: number;
+  description?: string;
+};
+
+type DestinationProps = {
+  id: string;
+  name: string;
+  slug: string;
+};
+
+export function OfferCard({
+  offer,
+  hotel,
+  destination,
+  className,
+}: {
+  offer: Offer;
+  hotel?: HotelProps;
+  destination?: DestinationProps;
+  className?: string;
+}) {
   const { savedOffers, toggleSavedOffer, compareOffers, toggleCompare, hydrated } = useStore();
   const saved = hydrated && savedOffers.includes(offer.id);
   const inCompare = hydrated && compareOffers.includes(offer.id);
   const left = daysUntil(offer.validUntil);
+
+  // Fallback values when hotel/destination not passed
+  const hotelName = hotel?.name ?? offer.hotelId;
+  const hotelImageTag = hotel?.imageTag ?? offer.hotelId;
+  const hotelSlug = hotel?.slug ?? offer.hotelId;
+  const destinationName = destination?.name ?? "";
 
   return (
     <div
@@ -26,11 +56,11 @@ export function OfferCard({ offer, className }: { offer: Offer; className?: stri
     >
       <Link href={`/offers/${offer.slug}`} className="block">
         <div className="relative h-40 w-full">
-          <PlaceholderArt tag={hotel.imageTag} label={hotel.name} className="h-full w-full" />
+          <PlaceholderArt tag={hotelImageTag} label={hotelName} className="h-full w-full" />
           <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-lagoon-950/85 px-3 py-1 font-mono-data text-sm font-semibold text-turmeric-400 backdrop-blur">
             {offer.discountPercent}% OFF
           </div>
-          {offer.badges[0] && (
+          {Array.isArray(offer.badges) && offer.badges[0] && (
             <div className="absolute right-3 top-3">
               <OfferBadge label={offer.badges[0]} />
             </div>
@@ -48,10 +78,12 @@ export function OfferCard({ offer, className }: { offer: Offer; className?: stri
 
         <Link href={`/offers/${offer.slug}`}>
           <h3 className="font-display text-lg font-medium leading-tight text-ink group-hover:text-lagoon-800">
-            {hotel.name}
+            {hotelName}
           </h3>
         </Link>
-        <p className="text-sm text-ink-muted">{destination.name} &middot; {offer.offerType}</p>
+        <p className="text-sm text-ink-muted">
+          {destinationName && `${destinationName} · `}{offer.offerType}
+        </p>
         <p className="line-clamp-2 text-sm text-ink-muted">{offer.shortDescription}</p>
 
         <div className="mt-auto flex items-center justify-between pt-2">

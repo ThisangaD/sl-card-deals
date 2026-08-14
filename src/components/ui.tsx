@@ -1,10 +1,33 @@
 import { CheckCircle2, TriangleAlert } from "lucide-react";
 import { cn, daysSince, formatDate } from "@/lib/utils";
-import { getBank } from "@/lib/data";
 import type { Offer } from "@/lib/types";
 
-export function BankBadge({ bankId, size = "sm" }: { bankId: string; size?: "sm" | "md" }) {
-  const bank = getBank(bankId);
+// Bank color/initials map for client-side rendering (no DB call needed)
+const BANK_META: Record<string, { color: string; initials: string; short: string }> = {
+  hnb:     { color: "#0E4B43", initials: "H", short: "HNB" },
+  sampath: { color: "#B5502E", initials: "S", short: "Sampath" },
+  combank: { color: "#0C2E29", initials: "C", short: "ComBank" },
+  ndb:     { color: "#146357", initials: "N", short: "NDB" },
+  seylan:  { color: "#9C4126", initials: "S", short: "Seylan" },
+  dfcc:    { color: "#1B7A6B", initials: "D", short: "DFCC" },
+  boc:     { color: "#B9852B", initials: "B", short: "BOC" },
+  hsbc:    { color: "#9C4126", initials: "H", short: "HSBC" },
+};
+
+export function BankBadge({
+  bankId,
+  bank,
+  size = "sm",
+}: {
+  bankId: string;
+  bank?: { color: string; logoInitials: string; shortName: string };
+  size?: "sm" | "md";
+}) {
+  const meta = BANK_META[bankId];
+  const color = bank?.color ?? meta?.color ?? "#475569";
+  const initials = bank?.logoInitials?.slice(0, 1) ?? meta?.initials ?? bankId[0]?.toUpperCase() ?? "?";
+  const shortName = bank?.shortName ?? meta?.short ?? bankId.toUpperCase();
+
   return (
     <span
       className={cn(
@@ -17,14 +40,15 @@ export function BankBadge({ bankId, size = "sm" }: { bankId: string; size?: "sm"
           "flex items-center justify-center rounded-full font-mono-data font-semibold text-white",
           size === "sm" ? "h-4 w-4 text-[8px]" : "h-5 w-5 text-[9px]"
         )}
-        style={{ backgroundColor: bank.color }}
+        style={{ backgroundColor: color }}
       >
-        {bank.logoInitials.slice(0, 1)}
+        {initials}
       </span>
-      {bank.shortName}
+      {shortName}
     </span>
   );
 }
+
 
 const badgeStyles: Record<string, string> = {
   "Best Value": "bg-lagoon-100 text-lagoon-800 border-lagoon-700/20",

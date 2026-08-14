@@ -79,10 +79,16 @@ export function NavBar() {
             )}
           </Link>
           <Link
-            href="/offers"
-            className="hidden rounded-full bg-lagoon-800 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-lagoon-700 sm:block"
+            href="/signup"
+            className="hidden rounded-full bg-turmeric-500 px-4 py-2 text-sm font-semibold text-lagoon-950 transition-colors hover:bg-turmeric-400 sm:block"
           >
-            Explore Offers
+            List Your Offers
+          </Link>
+          <Link
+            href="/login"
+            className="hidden rounded-full border border-lagoon-800 px-4 py-2 text-sm font-semibold text-lagoon-900 transition-colors hover:bg-lagoon-50 sm:block"
+          >
+            Sign In
           </Link>
           <button
             aria-label="Open menu"
@@ -106,7 +112,7 @@ export function NavBar() {
             />
           </form>
           <nav className="flex flex-col gap-1 text-sm font-medium">
-            {[...links, { href: "/my-cards", label: "My Cards" }, { href: "/saved", label: "Saved" }].map((l) => (
+            {[...links, { href: "/my-cards", label: "My Cards" }, { href: "/saved", label: "Saved" }, { href: "/login", label: "Sign In" }, { href: "/signup", label: "List Your Offers (Sign Up)" }].map((l) => (
               <Link
                 key={l.label}
                 href={l.href}

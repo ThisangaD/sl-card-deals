@@ -43,9 +43,14 @@ export function Footer() {
             </ul>
           </div>
         </div>
-        <div className="mt-12 flex flex-col gap-2 border-t border-paper/10 pt-6 text-xs text-paper/50 sm:flex-row sm:items-center sm:justify-between">
-          <p>&copy; {new Date().getFullYear()} CardStays. Demo product for illustrative purposes only.</p>
-          <p>Not affiliated with any bank. Offer details always link back to the original source.</p>
+        <div className="mt-12 flex flex-col gap-4 border-t border-paper/10 pt-6 text-xs text-paper/50 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-1">
+            <p>&copy; {new Date().getFullYear()} CardStays. Demo product for illustrative purposes only.</p>
+            <p>Not affiliated with any bank. Offer details always link back to the original source.</p>
+          </div>
+          <Link href="/developer" className="inline-flex items-center rounded-full border border-paper/20 px-3 py-1.5 font-medium text-paper hover:bg-paper/10 transition">
+            Developer Info
+          </Link>
         </div>
       </div>
     </footer>

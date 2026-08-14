@@ -1,70 +1,139 @@
 "use client";
 
-import { useState } from "react";
+import { signIn } from "next-auth/react";
 import Link from "next/link";
-import { Stamp, Mail } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Stamp, Eye, EyeOff, LogIn } from "lucide-react";
 
 export default function LoginPage() {
-  const [sent, setSent] = useState(false);
+  const router = useRouter();
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPass, setShowPass] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    const result = await signIn("credentials", {
+      email,
+      password,
+      redirect: false,
+    });
+
+    setLoading(false);
+
+    if (result?.error) {
+      setError("Invalid email or password. Please try again.");
+    } else {
+      router.push("/merchant");
+      router.refresh();
+    }
+  }
 
   return (
-    <div className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center px-4 py-16 text-center">
-      <Link href="/" className="mb-6 flex items-center gap-2 font-display text-xl font-semibold text-lagoon-900">
-        <Stamp className="h-6 w-6 text-turmeric-500" /> CardStays
-      </Link>
-      <h1 className="font-display text-2xl font-medium">Sign in</h1>
-      <p className="mt-1 text-sm text-ink-muted">Save offers, set alerts, and sync your cards across devices.</p>
-
-      <div className="mt-8 w-full space-y-3">
-        <button
-          type="button"
-          disabled
-          title="Demo build — Google sign-in requires OAuth credentials in production"
-          className="flex w-full items-center justify-center gap-2 rounded-full border border-line bg-white px-4 py-3 text-sm font-semibold text-ink opacity-60"
-        >
-          <svg className="h-4 w-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.4-1.7 4.1-5.5 4.1-3.3 0-6-2.7-6-6.2s2.7-6.2 6-6.2c1.9 0 3.1.8 3.9 1.5l2.6-2.6C16.9 3 14.7 2 12 2 6.9 2 2.7 6.2 2.7 12S6.9 22 12 22c6.9 0 9.3-4.9 9.3-7.4 0-.5 0-.9-.1-1.3H12z"/></svg>
-          Continue with Google
-        </button>
-
-        <div className="flex items-center gap-3 text-xs text-ink-muted">
-          <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
-        </div>
-
-        {sent ? (
-          <p className="rounded-xl border border-lagoon-100 bg-lagoon-50 px-4 py-3 text-sm text-lagoon-800">
-            Check {email} for a sign-in link. (Demo build — no email is actually sent.)
+    <div className="flex min-h-screen">
+      {/* Left decorative panel */}
+      <div className="hidden lg:flex lg:w-1/2 flex-col justify-between p-12 bg-lagoon-900 text-white">
+        <Link href="/" className="flex items-center gap-2 font-display text-2xl font-semibold">
+          <Stamp className="h-7 w-7 text-turmeric-400" strokeWidth={1.75} />
+          CardStays
+        </Link>
+        <div>
+          <h2 className="font-display text-4xl font-bold leading-tight">
+            Sri Lanka's best bank card deals — all in one place.
+          </h2>
+          <p className="mt-4 text-lagoon-200">
+            Sign in to manage your hotel or bank offers and reach thousands of cardholders.
           </p>
-        ) : (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setSent(true);
-            }}
-            className="flex items-center gap-2"
-          >
-            <div className="flex flex-1 items-center gap-2 rounded-full border border-line bg-white px-4 py-3">
-              <Mail className="h-4 w-4 text-ink-muted" />
-              <input
-                required
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full bg-transparent text-sm outline-none"
-              />
-            </div>
-            <button type="submit" className="rounded-full bg-lagoon-800 px-5 py-3 text-sm font-semibold text-white hover:bg-lagoon-700">
-              Send link
-            </button>
-          </form>
-        )}
+        </div>
+        <p className="text-sm text-lagoon-400">© 2025 CardStays Sri Lanka</p>
       </div>
 
-      <p className="mt-8 text-xs text-ink-muted">
-        This is a demo authentication screen. Production uses Auth.js with a real Google OAuth
-        provider and email magic links, as described in the README.
-      </p>
+      {/* Right form panel */}
+      <div className="flex flex-1 flex-col items-center justify-center px-6 py-12">
+        <div className="w-full max-w-md">
+          {/* Mobile logo */}
+          <Link href="/" className="flex items-center gap-2 font-display text-xl font-semibold text-lagoon-900 lg:hidden mb-8">
+            <Stamp className="h-6 w-6 text-turmeric-500" strokeWidth={1.75} />
+            CardStays
+          </Link>
+
+          <h1 className="font-display text-3xl font-bold text-lagoon-950">Welcome back</h1>
+          <p className="mt-2 text-sm text-ink-muted">
+            Don&apos;t have an account?{" "}
+            <Link href="/signup" className="font-semibold text-lagoon-700 hover:text-lagoon-900 underline">
+              Sign up for free
+            </Link>
+          </p>
+
+          {error && (
+            <div className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+            <div>
+              <label htmlFor="email" className="block text-sm font-medium text-ink mb-1.5">
+                Email address
+              </label>
+              <input
+                id="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@yourbusiness.com"
+                className="w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink placeholder-ink-muted/60 outline-none transition focus:border-lagoon-700 focus:ring-2 focus:ring-lagoon-700/10"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="password" className="block text-sm font-medium text-ink mb-1.5">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPass ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full rounded-xl border border-line bg-white px-4 py-3 pr-11 text-sm text-ink placeholder-ink-muted/60 outline-none transition focus:border-lagoon-700 focus:ring-2 focus:ring-lagoon-700/10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPass((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink"
+                >
+                  {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-lagoon-800 px-4 py-3 text-sm font-semibold text-white transition hover:bg-lagoon-700 disabled:opacity-60"
+            >
+              {loading ? (
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              ) : (
+                <LogIn className="h-4 w-4" />
+              )}
+              {loading ? "Signing in…" : "Sign In"}
+            </button>
+          </form>
+        </div>
+      </div>
     </div>
   );
 }

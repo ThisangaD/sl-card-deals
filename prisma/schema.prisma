@@ -1,0 +1,149 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  passwordHash  String?
+  role          String    @default("USER") // ADMIN, HOTEL, BANK, USER
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  businessProfile BusinessProfile?
+  offers          Offer[]
+}
+
+model BusinessProfile {
+  id           String @id @default(cuid())
+  userId       String @unique
+  user         User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  businessName String
+  website      String?
+  contactEmail String?
+  phoneNumber  String?
+
+  // Linking to existing directories if applicable
+  bankId       String?
+  bank         Bank?  @relation(fields: [bankId], references: [id])
+  hotelId      String?
+  hotel        Hotel? @relation(fields: [hotelId], references: [id])
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Bank {
+  id           String @id // e.g., "hnb", "sampath"
+  slug         String @unique
+  name         String
+  shortName    String
+  color        String
+  logoInitials String
+  
+  cards        Card[]
+  offers       Offer[]
+  profiles     BusinessProfile[]
+}
+
+model Card {
+  id       String @id // e.g., "hnb-visa-platinum"
+  bankId   String
+  bank     Bank   @relation(fields: [bankId], references: [id], onDelete: Cascade)
+  name     String
+  network  String
+  tier     String
+  
+  offers   CardOffer[]
+}
+
+model Destination {
+  id       String @id // e.g., "colombo"
+  slug     String @unique
+  name     String
+  region   String
+  blurb    String
+  heroTag  String
+  
+  hotels   Hotel[]
+}
+
+model Hotel {
+  id            String      @id // e.g., "shangri-la-colombo"
+  slug          String      @unique
+  name          String
+  destinationId String
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  category      String
+  rating        Float
+  description   String
+  imageTag      String
+
+  offers        Offer[]
+  profiles      BusinessProfile[]
+}
+
+model Offer {
+  id                 String @id @default(cuid())
+  slug               String @unique
+  
+  userId             String?
+  user               User?  @relation(fields: [userId], references: [id])
+  
+  hotelId            String
+  hotel              Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  
+  bankId             String
+  bank               Bank   @relation(fields: [bankId], references: [id], onDelete: Cascade)
+  
+  cards              CardOffer[]
+
+  discountPercent    Int
+  offerType          String // "Room", "Food & Beverage", etc.
+  title              String
+  shortDescription   String
+  
+  validFrom          DateTime
+  validUntil         DateTime
+  
+  minimumSpend       Int?
+  maximumDiscount    Int?
+  applicableDays     String
+  bookingRequirement String
+  paymentRequirement String
+  
+  // JSON fields or stringified arrays in SQLite
+  terms              String // Stored as JSON string
+  badges             String // Stored as JSON string
+  redemptionSteps    String // Stored as JSON string
+  
+  sourceName         String?
+  sourceUrl          String?
+  sourceVerifiedAt   DateTime?
+  
+  status             String // ACTIVE, EXPIRING_SOON, EXPIRED, PENDING_REVIEW
+  views              Int @default(0)
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+// Join table for many-to-many relationship between Offer and Card
+model CardOffer {
+  offerId String
+  offer   Offer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  cardId  String
+  card    Card  @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@id([offerId, cardId])
+}

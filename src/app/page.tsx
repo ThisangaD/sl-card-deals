@@ -4,17 +4,65 @@ import { HeroSearch } from "@/components/HeroSearch";
 import { OfferCard } from "@/components/OfferCard";
 import { PlaceholderArt } from "@/components/PlaceholderArt";
 import { SectionHeading } from "@/components/ui";
-import { banks, destinations, visibleOffers } from "@/lib/data";
+import { prisma } from "@/lib/prisma";
 
-export default function HomePage() {
-  const live = visibleOffers();
-  const trending = [...live].sort((a, b) => b.views - a.views).slice(0, 6);
-  const highestDiscount = [...live].sort((a, b) => b.discountPercent - a.discountPercent)[0];
-  const endingSoon = [...live].filter((o) => o.status === "EXPIRING_SOON").sort((a, b) => a.discountPercent - b.discountPercent)[0];
-  const popular = [...live].sort((a, b) => b.views - a.views)[1];
-  const exclusive = live.find((o) => o.badges.includes("Exclusive")) ?? live[2];
+async function getHomeData() {
+  const now = new Date();
 
-  const spotlight = [highestDiscount, endingSoon, popular, exclusive].filter(Boolean);
+  const [dbOffers, banks, destinations] = await Promise.all([
+    prisma.offer.findMany({
+      where: { validUntil: { gte: now } },
+      include: {
+        hotel: { include: { destination: true } },
+        bank: true,
+      },
+      orderBy: { views: "desc" },
+      take: 50,
+    }),
+    prisma.bank.findMany({ orderBy: { name: "asc" } }),
+    prisma.destination.findMany({ orderBy: { name: "asc" } }),
+  ]);
+
+  const offers = dbOffers.map((o) => {
+    const daysLeft = (o.validUntil.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
+    const status = daysLeft <= 7 ? "EXPIRING_SOON" : "ACTIVE";
+    return {
+      id: o.id,
+      slug: o.slug,
+      category: "HOTEL" as const,
+      hotelId: o.hotelId,
+      bankId: o.bankId,
+      cardIds: [] as string[],
+      discountPercent: o.discountPercent,
+      offerType: o.offerType as "Room",
+      title: o.title,
+      shortDescription: o.shortDescription,
+      validFrom: o.validFrom.toISOString(),
+      validUntil: o.validUntil.toISOString(),
+      minimumSpend: o.minimumSpend,
+      maximumDiscount: o.maximumDiscount,
+      applicableDays: o.applicableDays as "All Days",
+      bookingRequirement: o.bookingRequirement,
+      paymentRequirement: o.paymentRequirement,
+      terms: (() => { try { return JSON.parse(o.terms); } catch { return []; } })(),
+      redemptionSteps: (() => { try { return JSON.parse(o.redemptionSteps); } catch { return []; } })(),
+      badges: (() => { try { return JSON.parse(o.badges); } catch { return []; } })(),
+      source: { name: o.sourceName || "", url: o.sourceUrl || "", verifiedAt: o.sourceVerifiedAt?.toISOString() || o.createdAt.toISOString() },
+      status,
+      views: o.views,
+      hotel: o.hotel,
+      destination: o.hotel.destination,
+    };
+  });
+
+  return { offers, banks, destinations };
+}
+
+export default async function HomePage() {
+  const { offers, banks, destinations } = await getHomeData();
+
+  const trending = [...offers].sort((a, b) => b.views - a.views).slice(0, 6);
+  const spotlight = [...offers].sort((a, b) => b.discountPercent - a.discountPercent).slice(0, 4);
 
   return (
     <div>
@@ -30,7 +78,7 @@ export default function HomePage() {
         </div>
         <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 sm:pt-20 lg:px-8">
           <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-paper/20 bg-paper/5 px-3 py-1 font-mono-data text-xs uppercase tracking-wide text-turmeric-400">
-            <Sparkles className="h-3.5 w-3.5" /> {banks.length} banks &middot; {live.length} live offers today
+            <Sparkles className="h-3.5 w-3.5" /> {banks.length} banks &middot; {offers.length} live offers today
           </p>
           <h1 className="max-w-3xl font-display text-4xl font-medium leading-[1.08] sm:text-6xl">
             Find the best hotel deals for your cards.
@@ -59,7 +107,7 @@ export default function HomePage() {
         </div>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {spotlight.map((offer) => (
-            <OfferCard key={offer.id} offer={offer} />
+            <OfferCard key={offer.id} offer={offer} hotel={offer.hotel} destination={offer.destination} />
           ))}
         </div>
       </section>
@@ -70,48 +118,8 @@ export default function HomePage() {
           <SectionHeading eyebrow="Most viewed this week" title="Trending deals" />
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {trending.map((offer) => (
-              <OfferCard key={offer.id} offer={offer} />
+              <OfferCard key={offer.id} offer={offer} hotel={offer.hotel} destination={offer.destination} />
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Which card should I use */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-10 rounded-card border border-line bg-lagoon-900 p-8 text-paper sm:p-12 lg:grid-cols-2">
-          <div>
-            <p className="mb-2 font-mono-data text-xs font-semibold uppercase tracking-wide text-turmeric-400">
-              Coming soon
-            </p>
-            <h2 className="font-display text-3xl font-medium sm:text-4xl">Which card should I use?</h2>
-            <p className="mt-4 text-paper/75">
-              Enter a hotel and a rough bill amount, and CardStays works out which of your saved
-              cards gives you the biggest saving &mdash; and by how much.
-            </p>
-            <Link
-              href="/my-cards"
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-turmeric-500 px-5 py-3 text-sm font-semibold text-lagoon-950 hover:bg-turmeric-400"
-            >
-              Set up My Cards <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-          <div className="rounded-2xl border border-paper/15 bg-paper/5 p-5 font-mono-data text-sm">
-            <p className="text-paper/50">Hotel XYZ &middot; LKR 75,000 bill</p>
-            <div className="mt-4 space-y-3">
-              <div className="flex items-center justify-between rounded-xl border border-turmeric-500/40 bg-turmeric-500/10 px-4 py-3">
-                <span>HNB Visa &middot; 30%</span>
-                <span className="font-semibold text-turmeric-400">Save 22,500</span>
-              </div>
-              <div className="flex items-center justify-between rounded-xl border border-paper/10 px-4 py-3 text-paper/70">
-                <span>Sampath Mastercard &middot; 20%</span>
-                <span>Save 15,000</span>
-              </div>
-              <div className="flex items-center justify-between rounded-xl border border-paper/10 px-4 py-3 text-paper/70">
-                <span>ComBank Visa &middot; 12%</span>
-                <span>Save 9,000</span>
-              </div>
-            </div>
-            <p className="mt-4 text-xs text-paper/50">Illustrative preview &mdash; live calculator ships in the next release.</p>
           </div>
         </div>
       </section>

@@ -5,6 +5,7 @@ import { NavBar } from "@/components/NavBar";
 import { Footer } from "@/components/Footer";
 import { MobileTabBar } from "@/components/MobileTabBar";
 import { CompareTray } from "@/components/CompareTray";
+import { AuthProvider } from "@/components/AuthProvider";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
@@ -26,13 +27,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="antialiased">
-        <StoreProvider>
-          <NavBar />
-          <main className="min-h-[70vh] pb-16 sm:pb-0">{children}</main>
-          <Footer />
-          <MobileTabBar />
-          <CompareTray />
-        </StoreProvider>
+        <AuthProvider>
+          <StoreProvider>
+            <NavBar />
+            <main className="min-h-[70vh] pb-16 sm:pb-0">{children}</main>
+            <Footer />
+            <MobileTabBar />
+            <CompareTray />
+          </StoreProvider>
+        </AuthProvider>
       </body>
     </html>
   );

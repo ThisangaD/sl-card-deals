@@ -1,9 +1,9 @@
 "use client";
 
-import { banks, destinations } from "@/lib/data";
 import type { OfferFilters } from "@/lib/filters";
 import { defaultFilters } from "@/lib/filters";
 import { cn } from "@/lib/utils";
+import type { Bank, Destination } from "@/lib/types";
 
 const networks = ["Visa", "Mastercard", "American Express", "Other"];
 const discountSteps = [10, 20, 30, 40, 50];
@@ -44,9 +44,13 @@ function Check({
 export function FilterSidebar({
   filters,
   onChange,
+  banks,
+  destinations,
 }: {
   filters: OfferFilters;
   onChange: (f: OfferFilters) => void;
+  banks: Bank[];
+  destinations: Destination[];
 }) {
   const toggle = <K extends keyof OfferFilters>(key: K, value: string) => {
     const arr = filters[key] as unknown as string[];
