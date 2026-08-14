@@ -1,0 +1,134 @@
+@import "tailwindcss";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/fraunces/wght-italic.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+
+@theme {
+  /* Paper -- cool, pale seafoam white, not cream */
+  --color-paper: #F3F5F0;
+  --color-paper-dim: #EAEDE4;
+
+  /* Lagoon -- deep teal, primary brand ink */
+  --color-lagoon-950: #08211E;
+  --color-lagoon-900: #0C2E29;
+  --color-lagoon-800: #0E4B43;
+  --color-lagoon-700: #146357;
+  --color-lagoon-600: #1B7A6B;
+  --color-lagoon-100: #DCEAE5;
+  --color-lagoon-50: #EEF4F1;
+
+  /* Turmeric -- spice-market gold accent */
+  --color-turmeric-600: #B9852B;
+  --color-turmeric-500: #D9A441;
+  --color-turmeric-400: #E7BE6C;
+  --color-turmeric-100: #FBEED4;
+
+  /* Clay -- rust red for urgency/alerts, used sparingly */
+  --color-clay-600: #9C4126;
+  --color-clay-500: #B5502E;
+  --color-clay-100: #F3DED4;
+
+  --color-ink: #17231F;
+  --color-ink-muted: #4B5A54;
+  --color-line: #DBE1D9;
+
+  --font-display: "Fraunces Variable", "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --radius-card: 1.1rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background-color: var(--color-turmeric-400);
+    color: var(--color-lagoon-950);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-lagoon-700);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+  .font-mono-data {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Passport-stamp signature motif, used for verification + trust badges */
+.stamp {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed currentColor;
+  border-radius: 999px;
+  transform: rotate(-4deg);
+}
+
+.stamp-ticket-edge {
+  position: relative;
+}
+.stamp-ticket-edge::before,
+.stamp-ticket-edge::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  background: var(--color-paper);
+  border-radius: 999px;
+  transform: translateY(-50%);
+  z-index: 10;
+}
+.stamp-ticket-edge::before {
+  left: -8px;
+}
+.stamp-ticket-edge::after {
+  right: -8px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-rise {
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
